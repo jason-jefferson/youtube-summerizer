@@ -72,7 +72,16 @@ export function buildYouTubeEmbedUrl(
 
 export function buildYouTubeThumbnailUrl(videoId: string): string | null {
   if (!isValidYouTubeId(videoId)) return null;
-  return `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`;
+  return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`;
+}
+
+export function buildYouTubeThumbnailCandidates(
+  videoId: string,
+  preferLocalProxy = false
+): string[] {
+  const directUrl = buildYouTubeThumbnailUrl(videoId);
+  if (!directUrl) return [];
+  return preferLocalProxy ? [`/api/yt-thumb/${videoId}`, directUrl] : [directUrl];
 }
 
 export function isSafeHttpUrl(url: string | null | undefined): boolean {

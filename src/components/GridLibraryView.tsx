@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { getStatusBadgeStyle, SUMMARY_FORMATS } from '../data/summaryFormats';
 import type { VideoEntry } from '../types/video';
-import { buildYouTubeThumbnailUrl } from '../utils/youtube';
+import { buildYouTubeThumbnailCandidates } from '../utils/youtube';
 
 interface GridLibraryViewProps {
   isDark: boolean;
@@ -20,6 +20,43 @@ interface GridLibraryViewProps {
   onOpenVideo: (videoId: string, format?: string) => void;
   onToggleFavorite: (video: VideoEntry, e: MouseEvent) => void;
   onAddFormatForVideo: (video: VideoEntry) => void;
+}
+
+interface VideoThumbnailProps {
+  videoId: string;
+  title: string;
+}
+
+function VideoThumbnail({ videoId, title }: VideoThumbnailProps) {
+  const candidates = buildYouTubeThumbnailCandidates(
+    videoId,
+    import.meta.env.DEV
+  );
+  const [sourceIndex, setSourceIndex] = useState(0);
+  const activeSrc = candidates[sourceIndex];
+
+  if (!activeSrc) {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-950 text-slate-400 px-4 text-center">
+        <Video className="w-9 h-9 text-indigo-400/70 mb-2" />
+        <span className="text-xs font-medium text-slate-300">
+          {candidates.length > 0
+            ? 'Thumbnail unavailable'
+            : 'Custom Video Entry'}
+        </span>
+      </div>
+    );
+  }
+
+  return (
+    <img
+      src={activeSrc}
+      alt={title}
+      referrerPolicy="no-referrer"
+      onError={() => setSourceIndex((i) => i + 1)}
+      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90"
+    />
+  );
 }
 
 interface VideoCardProps {
@@ -37,8 +74,6 @@ function VideoCard({
   onToggleFavorite,
   onAddFormatForVideo,
 }: VideoCardProps) {
-  const [thumbFailed, setThumbFailed] = useState(false);
-
   const availableFormats = Object.keys(video.summaries || {});
   const primaryFormat = availableFormats[0] || 'Actionable Advice';
   const snippetText = (video.summaries?.[primaryFormat] || '')
@@ -50,8 +85,6 @@ function VideoCard({
   ).length;
   const progressPct =
     totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-
-  const thumbnailUrl = buildYouTubeThumbnailUrl(video.videoId);
 
   return (
     <div
@@ -65,21 +98,11 @@ function VideoCard({
       <div>
         {/* Thumbnail Header */}
         <div className="relative aspect-video bg-slate-950 overflow-hidden">
-          {thumbnailUrl && !thumbFailed ? (
-            <img
-              src={thumbnailUrl}
-              alt={video.title}
-              onError={() => setThumbFailed(true)}
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950/60 to-slate-950 text-slate-400 px-4 text-center">
-              <Video className="w-9 h-9 text-indigo-400/70 mb-2" />
-              <span className="text-xs font-medium text-slate-300">
-                {thumbnailUrl ? 'Thumbnail unavailable' : 'Custom Video Entry'}
-              </span>
-            </div>
-          )}
+          <VideoThumbnail
+            key={video.videoId}
+            videoId={video.videoId}
+            title={video.title}
+          />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent" />
 
           {/* Top Badges */}

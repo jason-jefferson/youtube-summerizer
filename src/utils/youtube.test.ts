@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildYouTubeEmbedUrl,
+  buildYouTubeThumbnailCandidates,
   buildYouTubeThumbnailUrl,
   extractYouTubeId,
   formatSecondsToTimestamp,
@@ -79,11 +80,19 @@ describe('buildYouTubeEmbedUrl, buildYouTubeThumbnailUrl & isSafeHttpUrl', () =>
       'https://www.youtube.com/embed/XxWqn2QB-oM?enablejsapi=1&rel=0&modestbranding=1&start=95&autoplay=1'
     );
     expect(buildYouTubeThumbnailUrl('XxWqn2QB-oM')).toBe(
-      'https://img.youtube.com/vi/XxWqn2QB-oM/hqdefault.jpg'
+      'https://i.ytimg.com/vi/XxWqn2QB-oM/hqdefault.jpg'
     );
+    expect(buildYouTubeThumbnailCandidates('XxWqn2QB-oM', true)).toEqual([
+      '/api/yt-thumb/XxWqn2QB-oM',
+      'https://i.ytimg.com/vi/XxWqn2QB-oM/hqdefault.jpg',
+    ]);
+    expect(buildYouTubeThumbnailCandidates('XxWqn2QB-oM', false)).toEqual([
+      'https://i.ytimg.com/vi/XxWqn2QB-oM/hqdefault.jpg',
+    ]);
 
     expect(buildYouTubeEmbedUrl('custom-123456')).toBeNull();
     expect(buildYouTubeThumbnailUrl('custom-123456')).toBeNull();
+    expect(buildYouTubeThumbnailCandidates('custom-123456', true)).toEqual([]);
   });
 
   it('validates http/https URLs and rejects unsafe protocols', () => {
